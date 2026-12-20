@@ -61,6 +61,9 @@ export default function AdminSettings() {
   const [regenerating, setRegenerating] = useState(false)
   const [calCopied, setCalCopied] = useState(false)
 
+  const [pendingBookingEnabled, setPendingBookingEnabled] = useState<boolean | null>(null)
+  const [savingBookingToggle, setSavingBookingToggle] = useState(false)
+
   useEffect(() => {
     fetchSettings()
     fetchBusinessHours()
@@ -186,6 +189,34 @@ export default function AdminSettings() {
     }
   }
 
+  async function confirmBookingToggle() {
+    if (pendingBookingEnabled === null) return
+    const value = pendingBookingEnabled ? 'true' : 'false'
+    setSavingBookingToggle(true)
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ updates: [{ key: 'booking_enabled', value }] }),
+      })
+      if (res.ok) {
+        updateSetting('booking_enabled', value)
+        setToastMsg(pendingBookingEnabled
+          ? 'Online booking is now open.'
+          : 'Online booking paused. Customers are sent to WhatsApp.')
+        setToastType('success')
+      } else {
+        const data = await res.json().catch(() => ({}))
+        setToastMsg(data.error || 'Failed to update online booking.')
+        setToastType('error')
+      }
+      setShowToast(true)
+      setPendingBookingEnabled(null)
+    } finally {
+      setSavingBookingToggle(false)
+    }
+  }
+
   async function handleImageUpload(slot: string, file: File) {
     setUploadingImage(slot)
     try {
@@ -289,6 +320,101 @@ export default function AdminSettings() {
       </div>
 
       <div style={{ maxWidth: 720 }}>
+
+        {/* Online booking switch */}
+        <div className="settings-section" style={sectionStyle}>
+          <p style={sectionLabelStyle}>Online Booking</p>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 20 }}>
+            <div>
+              <p style={{ fontSize: '0.88rem', fontWeight: 600, color: '#1C1C1C', margin: '0 0 4px' }}>
+                Accept online bookings &amp; sign-ups
+              </p>
+              <p style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.45)', margin: 0, lineHeight: 1.6, maxWidth: 460 }}>
+                When off, Register, Login and Book show a &ldquo;booking opens soon&rdquo; card, every Book Now button links to WhatsApp, and no new accounts or bookings can be created. The admin dashboard is unaffected.
+              </p>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.booking_enabled === 'true'}
+                aria-label="Accept online bookings"
+                onClick={() => setPendingBookingEnabled(settings.booking_enabled !== 'true')}
+                style={{
+                  position: 'relative', width: 44, height: 24, borderRadius: 12,
+                  border: 'none', cursor: 'pointer', padding: 0,
+                  background: settings.booking_enabled === 'true' ? '#C9A96E' : 'rgba(0,0,0,0.15)',
+                  transition: 'background 0.2s ease',
+                }}
+              >
+                <span style={{
+                  position: 'absolute', top: 3, left: 3,
+                  width: 18, height: 18, borderRadius: '50%', background: '#FFFFFF',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+                  transform: settings.booking_enabled === 'true' ? 'translateX(20px)' : 'translateX(0)',
+                  transition: 'transform 0.2s ease',
+                }} />
+              </button>
+              <span style={{ fontSize: '0.82rem', color: '#1C1C1C', fontWeight: settings.booking_enabled === 'true' ? 600 : 400, minWidth: 52 }}>
+                {settings.booking_enabled === 'true' ? 'OPEN' : 'PAUSED'}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Online booking confirmation modal */}
+        {pendingBookingEnabled !== null && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="booking-toggle-title"
+            style={{
+              position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              zIndex: 9999, padding: 24,
+            }}
+          >
+            <div style={{
+              background: '#FFFFFF', borderRadius: 12, padding: '32px 28px',
+              maxWidth: 420, width: '100%',
+              boxShadow: '0 8px 40px rgba(0,0,0,0.18)',
+              fontFamily: "'Poppins',sans-serif",
+            }}>
+              <h3 id="booking-toggle-title" style={{ fontSize: '1rem', fontWeight: 600, color: '#1C1C1C', margin: '0 0 10px' }}>
+                {pendingBookingEnabled ? 'Open online booking?' : 'Pause online booking?'}
+              </h3>
+              <p style={{ fontSize: '0.82rem', color: 'rgba(0,0,0,0.5)', margin: '0 0 24px', lineHeight: 1.6 }}>
+                {pendingBookingEnabled
+                  ? 'Customers will be able to create accounts, log in and book appointments on the website straight away.'
+                  : 'Customers will no longer be able to sign up, log in or book online. They will see a "booking opens soon" card and be sent to WhatsApp instead. Existing bookings are not affected.'}
+              </p>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+                <button type="button" onClick={() => setPendingBookingEnabled(null)} disabled={savingBookingToggle}
+                  style={{
+                    padding: '9px 20px', background: 'transparent',
+                    border: '1.5px solid rgba(0,0,0,0.15)', borderRadius: 6,
+                    fontSize: '0.82rem', fontWeight: 600, color: '#1C1C1C',
+                    cursor: 'pointer', fontFamily: "'Poppins',sans-serif",
+                  }}>
+                  Cancel
+                </button>
+                <button type="button" onClick={confirmBookingToggle} disabled={savingBookingToggle}
+                  style={{
+                    padding: '9px 20px', background: '#C9A96E', border: 'none',
+                    borderRadius: 6, fontSize: '0.82rem', fontWeight: 600,
+                    color: '#1C1C1C', cursor: savingBookingToggle ? 'not-allowed' : 'pointer',
+                    fontFamily: "'Poppins',sans-serif",
+                    display: 'flex', alignItems: 'center', gap: 8,
+                    opacity: savingBookingToggle ? 0.7 : 1,
+                  }}>
+                  {savingBookingToggle
+                    ? <><Spinner size={12} color="#1C1C1C" /> Saving…</>
+                    : pendingBookingEnabled ? 'Yes, open booking' : 'Yes, pause booking'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Booking settings */}
         <div className="settings-section" style={sectionStyle}>

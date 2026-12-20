@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { isBookingEnabled, bookingPausedResponse } from '@/lib/booking-status'
 
 export const dynamic = 'force-dynamic'
 
@@ -86,6 +87,9 @@ function emailHtml(code: string, toEmail: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  // Booking paused mode: no users, OTPs or bookings are created.
+  if (!(await isBookingEnabled())) return bookingPausedResponse()
+
   const db = makeAdmin()
   try {
     const { name, phone, countryCode, email, birthday } = await req.json()

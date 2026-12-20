@@ -4,6 +4,11 @@ import './globals.css'
 import { LanguageProvider } from '@/context/LanguageContext'
 import ConditionalNav from '@/components/ConditionalNav'
 import ConditionalWhatsApp from '@/components/ConditionalWhatsApp'
+import { BookingStatusProvider } from '@/context/BookingStatusContext'
+import { isBookingEnabled } from '@/lib/booking-status'
+
+// Booking CTAs depend on admin_settings.booking_enabled, read fresh per request.
+export const dynamic = 'force-dynamic'
 
 const lora = Lora({
   subsets: ['latin'],
@@ -97,7 +102,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Task 6 — HairSalon JSON-LD with dynamic opening hours from business_hours table.
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const hours = await fetchBusinessHours()
+  const [hours, bookingEnabled] = await Promise.all([fetchBusinessHours(), isBookingEnabled()])
 
   const openingHoursSpecification = hours
     .filter(h => !h.is_closed)
@@ -136,11 +141,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body>
-        <LanguageProvider>
-          <ConditionalNav />
-          {children}
-          <ConditionalWhatsApp />
-        </LanguageProvider>
+        <BookingStatusProvider enabled={bookingEnabled}>
+          <LanguageProvider>
+            <ConditionalNav />
+            {children}
+            <ConditionalWhatsApp />
+          </LanguageProvider>
+        </BookingStatusProvider>
       </body>
     </html>
   )

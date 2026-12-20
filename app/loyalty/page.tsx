@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { Spinner } from '@/components/ui/spinner'
 import Link from 'next/link'
 import { getSession } from '@/lib/session'
+import BookLink from '@/components/BookLink'
 
 type Transaction = {
   id: string
@@ -405,10 +406,10 @@ export default function LoyaltyPage() {
                   }}>
                     No transactions yet.
                   </p>
-                  <Link href="/booking" className="btn-gold"
+                  <BookLink href="/booking" className="btn-gold"
                     style={{ fontSize: '0.72rem', height: 38, padding: '0 20px' }}>
                     Book Now to Earn Points
-                  </Link>
+                  </BookLink>
                 </div>
               ) : (
                 transactions.map((t, i) => (

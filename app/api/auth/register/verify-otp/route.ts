@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { isBookingEnabled, bookingPausedResponse } from '@/lib/booking-status'
 
 export const dynamic = 'force-dynamic'
 
 const COMMON_CODES = ['+60','+65','+61','+44','+62','+63','+66','+84','+86','+81','+82','+91','+1']
 
 export async function POST(req: NextRequest) {
+  // Booking paused mode: no users, OTPs or bookings are created.
+  if (!(await isBookingEnabled())) return bookingPausedResponse()
+
   const supabaseAdmin = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,

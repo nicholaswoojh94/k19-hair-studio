@@ -40,7 +40,9 @@ export async function PATCH(req: NextRequest) {
         .eq('key', key)
     )
 
-    await Promise.all(promises)
+    const results = await Promise.all(promises)
+    const failed = results.find((r: { error: { message: string } | null }) => r.error)
+    if (failed?.error) return NextResponse.json({ error: failed.error.message }, { status: 500 })
     return NextResponse.json({ success: true })
   } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

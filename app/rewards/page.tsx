@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { getSession } from '@/lib/session'
+import BookLink from '@/components/BookLink'
 
 type Voucher = {
   id: string
@@ -252,7 +253,7 @@ export default function RewardsPage() {
             <p className="font-sans" style={{ fontSize: '0.875rem', color: 'rgba(250,250,248,0.4)', lineHeight: 1.7, maxWidth: 340, margin: '0 auto 1.75rem' }}>
               Complete visits and earn points to unlock exclusive rewards and vouchers.
             </p>
-            <Link href="/booking" className="btn-gold" style={{ display: 'inline-flex' }}>Start Earning</Link>
+            <BookLink href="/booking" className="btn-gold" style={{ display: 'inline-flex' }}>Start Earning</BookLink>
           </div>
         )}
 

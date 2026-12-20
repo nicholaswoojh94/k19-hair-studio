@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { UserRound } from 'lucide-react'
 import { useLang } from '@/context/LanguageContext'
 import { Lang } from '@/lib/translations'
+import BookLink from '@/components/BookLink'
 
 interface NavProps {
   hideBookNow?: boolean
@@ -273,7 +274,7 @@ export default function Nav({ hideBookNow: hideBookNowProp = false }: NavProps) 
               >
                 <UserRound size={16} color="#C9A96E" />
               </button>
-              <Link href="/booking" className="btn-gold">{t('navBook')}</Link>
+              <BookLink href="/booking" className="btn-gold">{t('navBook')}</BookLink>
             </div>
           )}
 
@@ -440,7 +441,7 @@ export default function Nav({ hideBookNow: hideBookNowProp = false }: NavProps) 
               <UserRound size={16} color="#C9A96E" />
               Login
             </button>
-            <Link href="/booking" className="btn-gold" style={{textAlign: 'center'}} onClick={() => setMenuOpen(false)}>{t('navBook')}</Link>
+            <BookLink href="/booking" className="btn-gold" style={{textAlign: 'center'}} onClick={() => setMenuOpen(false)}>{t('navBook')}</BookLink>
           </div>
         )}
 

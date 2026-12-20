@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useLang } from '@/context/LanguageContext'
 import { ImageComparisonSlider } from '@/components/ui/image-comparison-slider-horizontal'
+import BookLink from '@/components/BookLink'
 
 /* ── Fade-up hook ── */
 function useFadeUp() {
@@ -140,7 +141,7 @@ export default function HomeClient({ initialSiteImages }: { initialSiteImages: R
 
           {/* CTAs */}
           <div className="fade-up flex flex-wrap gap-4 justify-center" style={{ transitionDelay: '0.28s' }}>
-            <Link href="/booking" className="btn-gold">{t('heroCta1')}</Link>
+            <BookLink href="/booking" className="btn-gold">{t('heroCta1')}</BookLink>
             <Link href="/#services" className="btn-outline" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.6)', borderColor: 'rgba(250,250,248,0.7)', boxShadow: '0 2px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(250,250,248,0.1)', backdropFilter: 'blur(4px)', background: 'rgba(0,0,0,0.2)' }}>{t('heroCta2')}</Link>
           </div>
 
@@ -297,9 +298,9 @@ export default function HomeClient({ initialSiteImages }: { initialSiteImages: R
               {t('quote')}
             </p>
             <div className="mt-10">
-              <Link href="/booking" className="btn-gold" style={{ paddingLeft: '2.5rem', paddingRight: '2.5rem', fontSize: '0.8rem' }}>
+              <BookLink href="/booking" className="btn-gold" style={{ paddingLeft: '2.5rem', paddingRight: '2.5rem', fontSize: '0.8rem' }}>
                 BOOK YOUR APPOINTMENT
-              </Link>
+              </BookLink>
             </div>
           </div>
         </div>
@@ -420,9 +421,9 @@ export default function HomeClient({ initialSiteImages }: { initialSiteImages: R
           <p className="font-sans mb-10" style={{ fontSize: '0.9rem', lineHeight: 1.7, maxWidth: 420, margin: '0 auto 2.5rem', color: 'rgba(250,250,248,0.4)' }}>
             {t('bookDesc')}
           </p>
-          <Link href="/booking" className="btn-gold" style={{ paddingLeft: '2.5rem', paddingRight: '2.5rem', fontSize: '0.8rem' }}>
+          <BookLink href="/booking" className="btn-gold" style={{ paddingLeft: '2.5rem', paddingRight: '2.5rem', fontSize: '0.8rem' }}>
             {t('bookCta')}
-          </Link>
+          </BookLink>
         </div>
       </section>
 

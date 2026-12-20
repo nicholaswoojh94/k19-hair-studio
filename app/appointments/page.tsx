@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useLang } from '@/context/LanguageContext'
 import { getSession } from '@/lib/session'
+import BookLink from '@/components/BookLink'
 
 export default function AppointmentsPage() {
   const { t } = useLang()
@@ -143,7 +144,7 @@ export default function AppointmentsPage() {
               Book an appointment in under 2 minutes.
             </p>
           </div>
-          <Link
+          <BookLink
             href="/booking"
             className="btn-gold"
             style={{
@@ -156,7 +157,7 @@ export default function AppointmentsPage() {
             }}
           >
             Book Now
-          </Link>
+          </BookLink>
         </div>
 
         {/* Tabs */}
@@ -211,7 +212,7 @@ export default function AppointmentsPage() {
               <p className="font-sans" style={{ fontSize: '0.875rem', color: 'rgba(250,250,248,0.4)', lineHeight: 1.7, marginBottom: '1.75rem', maxWidth: 340, margin: '0 auto 1.75rem' }}>
                 {t('apptNoSub')}
               </p>
-              <Link href="/booking" className="btn-gold" style={{ display: 'inline-flex' }}>{t('apptBookNow')}</Link>
+              <BookLink href="/booking" className="btn-gold" style={{ display: 'inline-flex' }}>{t('apptBookNow')}</BookLink>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -403,7 +404,7 @@ export default function AppointmentsPage() {
         zIndex: 50,
         display: 'none', // hidden on desktop
       }} className="mobile-book-btn">
-        <Link
+        <BookLink
           href="/booking"
           className="btn-gold"
           style={{
@@ -416,7 +417,7 @@ export default function AppointmentsPage() {
           }}
         >
           ✦ Book Appointment
-        </Link>
+        </BookLink>
       </div>
     </main>
   )
